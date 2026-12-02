@@ -20,7 +20,8 @@
   function statusOf(id) {
     const r = store.problems[id];
     if (!r || !r.submissions.length) return "new";
-    return r.submissions.some(s => s.passed === s.total) ? "solved" : "tried";
+    if (!r.submissions.some(s => s.passed === s.total)) return "tried";
+    return r.helped ? "helped" : "solved";
   }
   function bestTime(id) {
     const r = store.problems[id];
@@ -115,20 +116,21 @@
   let listFilter = "all";
   function renderList() {
     document.title = "코테 연습장";
-    const solved = index.filter(p => statusOf(p.id) === "solved").length;
+    const solved = index.filter(p => ["solved", "helped"].includes(statusOf(p.id))).length;
+    const helped = index.filter(p => statusOf(p.id) === "helped").length;
     const tried = index.filter(p => statusOf(p.id) === "tried").length;
     const types = [...new Set(index.map(p => p.type))];
-    const filters = [["all", "전체"], ["tried", "틀린 문제"], ["new", "안 푼 문제"], ["solved", "푼 문제"], ...types.map(t => ["type:" + t, t])];
+    const filters = [["all", "전체"], ["tried", "틀린 문제"], ["new", "안 푼 문제"], ["solved", "푼 문제"], ["helped", "도움 받은 문제"], ...types.map(t => ["type:" + t, t])];
     const shown = index.filter(p => {
       if (listFilter === "all") return true;
       if (listFilter.startsWith("type:")) return p.type === listFilter.slice(5);
       return statusOf(p.id) === listFilter;
     });
-    const label = { solved: "해결", tried: "다시 풀기", new: "안 품" };
+    const label = { solved: "해결", helped: "도움", tried: "다시 풀기", new: "안 품" };
     app.innerHTML = `
       <section class="list">
         <h1>문제 목록</h1>
-        <div class="summary"><span>전체 <b>${index.length}</b></span><span>해결 <b>${solved}</b></span><span>다시 풀 문제 <b>${tried}</b></span></div>
+        <div class="summary"><span>전체 <b>${index.length}</b></span><span>해결 <b>${solved}</b></span><span>도움 <b>${helped}</b></span><span>다시 풀 문제 <b>${tried}</b></span></div>
         <div class="filters">${filters.map(([k, t]) => `<button class="chip" data-f="${esc(k)}" aria-pressed="${k === listFilter}">${esc(t)}</button>`).join("")}</div>
         <div class="table-wrap">
           <table class="problems">
@@ -182,6 +184,7 @@
               <button class="btn" id="sw-reset" type="button">리셋</button>
             </div>
             <div class="actions">
+              <button class="btn" id="helped" type="button" aria-pressed="${r.helped ? "true" : "false"}" title="힌트나 도움을 받고 푼 문제로 표시">도움 받음</button>
               <button class="btn" id="reset-code" type="button">초기화</button>
               <button class="btn" id="run" type="button" title="⌘/Ctrl + Enter">예제 실행</button>
               <button class="btn primary" id="submit" type="button">제출</button>
@@ -232,6 +235,8 @@
     armTwice(document.getElementById("sw-reset"), "리셋", "한 번 더", () => { r.timer = { elapsed: 0, startedAt: 0, running: false }; save(); tick(); });
     const iv = setInterval(tick, 250); tick();
 
+    const helpedBtn = document.getElementById("helped");
+    helpedBtn.addEventListener("click", () => { r.helped = !r.helped; helpedBtn.setAttribute("aria-pressed", r.helped ? "true" : "false"); save(); });
     armTwice(document.getElementById("reset-code"), "초기화", "한 번 더 누르면 초기화", () => { cm.setValue(p.template); r.draft = null; save(); });
 
     // 결과 패널
