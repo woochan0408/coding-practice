@@ -25,7 +25,7 @@
   function bestTime(id) {
     const r = store.problems[id];
     if (!r) return null;
-    const ok = r.submissions.filter(s => s.passed === s.total).map(s => s.elapsed);
+    const ok = r.submissions.filter(s => s.passed === s.total && s.elapsed != null).map(s => s.elapsed);
     return ok.length ? Math.min(...ok) : null;
   }
 
@@ -254,7 +254,7 @@
         <div class="hist-row">
           <span class="when">${fmtDate(s.at)}</span>
           <span class="status ${s.passed === s.total ? "solved" : "tried"}">${s.passed === s.total ? "정답" : "오답"} ${s.passed}/${s.total}</span>
-          <span class="when">풀이 시간 ${fmtClock(s.elapsed)}</span>
+          <span class="when">풀이 시간 ${s.elapsed == null ? "기록 없음" : fmtClock(s.elapsed)}</span>
           <span class="grow"></span>
           <button class="btn" data-load="${i}" type="button">코드 불러오기</button>
         </div>`).join("")}</div>`;
