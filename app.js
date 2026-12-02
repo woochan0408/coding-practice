@@ -209,6 +209,14 @@
       extraKeys: {
         Tab: c => c.somethingSelected() ? c.indentSelection("add") : c.replaceSelection("    ", "end"),
         "Shift-Tab": c => c.indentSelection("subtract"),
+        // 줄 앞 공백에서 지우기를 누르면 들여쓰기 한 칸(4칸)씩 지운다
+        Backspace: c => {
+          if (c.somethingSelected()) return CodeMirror.Pass;
+          const cur = c.getCursor(), before = c.getLine(cur.line).slice(0, cur.ch);
+          if (cur.ch === 0 || /[^ ]/.test(before)) return CodeMirror.Pass;
+          const n = cur.ch % 4 || 4;
+          c.replaceRange("", { line: cur.line, ch: cur.ch - n }, cur);
+        },
         "Cmd-Enter": () => doRun(), "Ctrl-Enter": () => doRun(),
         "Cmd-/": "toggleComment", "Ctrl-/": "toggleComment",
       },
