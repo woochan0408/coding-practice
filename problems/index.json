@@ -1,0 +1,26 @@
+[
+  {
+    "id": "snow-robot",
+    "title": "눈 치우기 로봇",
+    "type": "구현",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "stepping-stones",
+    "title": "징검다리 건너기",
+    "type": "DP",
+    "level": "Lv. 2"
+  },
+  {
+    "id": "crosswalk",
+    "title": "지각 직전의 횡단보도",
+    "type": "BFS",
+    "level": "Lv. 3"
+  },
+  {
+    "id": "overtime",
+    "title": "야근 분배",
+    "type": "이분탐색",
+    "level": "Lv. 3"
+  }
+]
